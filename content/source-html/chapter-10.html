@@ -1,63 +1,74 @@
 <article>
-<h1>把模型放到云端跑，用 Notebook 试试 CPU 和 GPU</h1>
+<h1>试试魔搭 Notebook，把模型放到云端 GPU 上跑</h1>
 <p>笔记本上的模型跑起来了，想试更大的模型，或者做一次图片生成，却不一定有合适的硬件。还可以把计算放到云端，让服务器来承担这些工作。</p>
 <p />
-<p>云服务器可以按需要配置。这里继续使用魔搭 Notebook，直接在浏览器里选择 CPU 或 GPU 运行实例，下载模型并执行代码。页面开在自己的电脑上，模型运行在连接的云端实例里。</p>
+<p>这里继续使用魔搭 Notebook，在浏览器里连接云端 GPU 实例，下载模型并执行代码。页面开在自己的电脑上，模型运行在连接的云端实例里。</p>
 <p />
-<p>这一篇做两个实验。先用 CPU 运行 0.5B 级模型，判断一句评价的情感；再用 GPU 运行图像生成模型，把文字描述变成图片。分别展示两种资源下的使用方法，任务和模型都不同，不能用运行耗时直接比较 CPU 与 GPU 谁更快。</p>
+<p>这一章做两个实验。先用 Qwen3.5-0.8B 进行文本分类判断一句商品评价是正面、负面还是中性，再用 Z-Image-Turbo 把一段文字描述变成图片。两个实验都在云端 GPU 上运行。</p>
 <p />
-<p><b>其他云服务器资源，我们会后续补充。</b></p>
+<p><strong>其他云服务器资源，我们会后续补充。</strong></p>
 <p />
-<h2>打开 Notebook，选择这次要用的运行实例</h2>
-<p>从魔搭模型页面进入“Notebook 快速开发”，再点击“连接运行时”。这次先选择 CPU 实例完成情感分析，再切换到 GPU 实例做图片生成。Notebook 的页面操作可以参照【30 分钟带你快速看到第一个结果】内容</p>
+<h2>打开 Notebook，连接 GPU 实例</h2>
+<p>从魔搭模型页面进入“Notebook 快速开发”，再点击“连接运行时”，选择 GPU 实例。Notebook 的页面操作可以参照【30 分钟带你快速看到第一个结果】。</p>
 <p />
-<p>切换实例后，原来的 Python 进程和已加载模型不会自动搬到新实例里，需要在当前环境重新检查依赖，并从头执行对应实验的代码。</p>
+<p>连接后，可以在 Notebook 的代码单元格里运行 <code>!nvidia-smi</code>，看看当前实例用的是哪张显卡。下面的示例运行在 NVIDIA A10 上。</p>
 <p />
-<h2>先用 CPU，判断一句评价是正面还是负面</h2>
-<p>以 <a href="https://www.modelscope.cn/models/Qwen/Qwen2.5-0.5B-Instruct" target="_blank" rel="noopener noreferrer">Qwen/Qwen2.5-0.5B-Instruct</a> 模型为例，介绍如何在 CPU 上使用 0.5B 级的模型做情感分析任务。</p>
-<p>启动 CPU 实例后，进入 notebook 开发环境。模型加载及推理代码如下：</p>
+<h2>先试试 LLM，判断一句评价是正面、负面还是中性</h2>
+<p>先用 <code>Qwen/Qwen3.5-0.8B</code> 做一次情感分析。我们给模型一条电脑的购物评价，让它只回答“正面”“负面”或“中性”。</p>
+<p>在 Notebook 里运行下面的代码。<code>device_map="cuda"</code> 会把模型加载到 GPU 上，<code>enable_thinking=False</code> 让模型直接给出分类结果。</p>
 <pre data-language="Python"><code>from modelscope import AutoModelForCausalLM, AutoTokenizer
-model_name = "Qwen/Qwen2.5-0.5B-Instruct"
+
+model_name = "Qwen/Qwen3.5-0.8B"
 model = AutoModelForCausalLM.from_pretrained(
     model_name,
     torch_dtype="auto",
-    device_map="cpu" 
-    # device_map="cpu" # gpu推理
+    device_map="cuda",
 )
 print(f"模型所在设备: {model.device}")
 tokenizer = AutoTokenizer.from_pretrained(model_name)
 
-# 提示词
-prompt = f"""你是一个文本情感分类专家。请将以下用户评价分类为【正面】、【负面】或【中性】。仅输出这三个词之一，不要包含任何解释、标点或额外文字。
-评价内容：今天的电影真难看，浪费时间。
-分类结果："""
+# 要分类的评价
+prompt = (
+    "这个电脑包装非常精致，拆开后背板上面的金属质感丝印很高级。"
+    "配上 5090 显卡，无论是本地跑模型还是玩 3A 大作都非常顺畅。"
+)
 
 messages = [
-    {"role": "system", "content": "You are Qwen, created by Alibaba Cloud. You are a helpful assistant."},
-    {"role": "user", "content": prompt}
+    {
+        "role": "system",
+        "content": (
+            "你是一个文本情感分类专家。请将以下用户评价分类为【正面】、【负面】或【中性】。"
+            "仅输出这三个词之一，不要包含任何解释、标点或额外文字。"
+        ),
+    },
+    {"role": "user", "content": prompt},
 ]
 text = tokenizer.apply_chat_template(
     messages,
     tokenize=False,
-    add_generation_prompt=True
+    add_generation_prompt=True,
+    enable_thinking=False,
 )
 model_inputs = tokenizer([text], return_tensors="pt").to(model.device)
 
 generated_ids = model.generate(
     **model_inputs,
-    max_new_tokens=512
+    max_new_tokens=512,
+    do_sample=True,
 )
 generated_ids = [
     output_ids[len(input_ids):] for input_ids, output_ids in zip(model_inputs.input_ids, generated_ids)
 ]
 
 response = tokenizer.batch_decode(generated_ids, skip_special_tokens=True)[0]
-print("response: ", response )</code></pre>
-<p>结果展示：</p>
-<img src="../../assets/manuscript-20260914/c10-13fa64bd7dfeaa.webp" alt="正文配图" class="article-image" loading="lazy" decoding="async" />
-<h2>换到 GPU，把文字描述变成图片</h2>
+print("response:", response)</code></pre>
+<p>这次运行输出如下。<code>cuda:0</code> 表示模型加载到了当前实例的第一张可见 GPU 上，模型给出的分类是“正面”。</p>
+<pre data-language="Plain Text"><code>模型所在设备: cuda:0
+response: 正面</code></pre>
+<p>想再试一次，可以把 <code>prompt</code> 换成“今天的电影真难看，浪费时间。”，看看模型会给出什么结果。</p>
+<h2>接着用扩散模型，把文字描述变成图片</h2>
 <p>使用 <a href="https://www.modelscope.cn/models/Tongyi-MAI/Z-Image-Turbo" target="_blank" rel="noopener noreferrer">Tongyi-MAI/Z-Image-Turbo</a> 模型演示如何在 GPU 上加载模型，完成图片生成任务。</p>
-<p>启动 GPU 实例后，进入 notebook 开发环境。</p>
+<p>继续在云端 GPU 实例的 Notebook 里操作。</p>
 <p>按照模型卡片，需要在终端安装最新版 diffusers。</p>
 <pre data-language="Plain Text"><code>!pip3 install git+https://github.com/huggingface/diffusers</code></pre>
 <p>安装完成：</p>
@@ -94,6 +105,6 @@ print("图片保存成功！")</code></pre>
 <p>生成的图片：</p>
 <img src="../../assets/manuscript-20260914/c10-47e02eaf05ba4a.webp" alt="正文配图" class="article-image" loading="lazy" decoding="async" />
 <p />
-<p>本章代码及相关文件见：https://www.modelscope.cn/gallery/liucong/4a8eb492-54dc-4062-82c0-65b17fd94d5f</p>
+<p>本章代码及相关文件见<a href="https://modelscope.cn/gallery/ms-cookbook-team/Inference-on-gpu" target="_blank" rel="noopener noreferrer">魔搭灵感流 · Inference on GPU</a>。</p>
 <p />
 </article>

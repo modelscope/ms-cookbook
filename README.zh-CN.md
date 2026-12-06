@@ -117,7 +117,7 @@ python3 -m http.server 4173 --bind 127.0.0.1
 | [07 · 30 分钟带你快速看到第一个结果](content/chapters/chapter-07.md) | 完成首次模型推理 | ✅ 可读 |
 | [08 · 多大模型，选择什么样的服务器配置](content/chapters/chapter-08.md) | 参数规模、显存与服务器选型 | ✅ 可读 |
 | [09 · 笔记本也能跑开源模型，先从 Ollama 开始](content/chapters/chapter-09.md) | 使用 Ollama 开展本地推理 | ✅ 可读 |
-| [10 · 把模型放到云端跑，用 Notebook 试试 CPU 和 GPU](content/chapters/chapter-10.md) | 在云端 Notebook 中运行模型 | ✅ 可读 |
+| [10 · 试试魔搭 Notebook，把模型放到云端 GPU 上跑](content/chapters/chapter-10.md) | 在云端 GPU 上做文本分类和文生图 | ✅ 可读 |
 | [11 · 大量用户同时提问，如何让模型答得更快？基于 SGLang 的实践](content/chapters/chapter-11.md) | 用 SGLang 部署推理服务，对比逐个与并发请求 | ✅ 可读 |
 | [12 · 把自己微调的 MiniCPM 装进手机：从训练拆解到魔搭实践](content/chapters/chapter-12.md) | LoRA 微调、GGUF 量化与 Android 手机部署 | ✅ 可读 |
 | [13 · 模型需要资源太多，量化能帮上什么忙？](content/chapters/chapter-13.md) | 量化精度与资源开销 | ✅ 可读 |

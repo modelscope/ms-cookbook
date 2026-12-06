@@ -89,7 +89,7 @@ Read each chapter on GitHub, or use the [online reading website](https://modelsc
 | [07 · 30 分钟带你快速看到第一个结果](content/chapters/chapter-07.md) | A first inference run |
 | [08 · 多大模型，选择什么样的服务器配置](content/chapters/chapter-08.md) | Model size, memory, and server selection |
 | [09 · 笔记本也能跑开源模型，先从 Ollama 开始](content/chapters/chapter-09.md) | Local inference with Ollama |
-| [10 · 把模型放到云端跑，用 Notebook 试试 CPU 和 GPU](content/chapters/chapter-10.md) | CPU and GPU inference in cloud notebooks |
+| [10 · 试试魔搭 Notebook，把模型放到云端 GPU 上跑](content/chapters/chapter-10.md) | Text classification and image generation on a cloud GPU |
 | [11 · 大量用户同时提问，如何让模型答得更快？基于 SGLang 的实践](content/chapters/chapter-11.md) | Serving models with SGLang and handling concurrent requests |
 | [12 · 把自己微调的 MiniCPM 装进手机：从训练拆解到魔搭实践](content/chapters/chapter-12.md) | LoRA fine-tuning, GGUF quantization, and Android deployment |
 | [13 · 模型需要资源太多，量化能帮上什么忙？](content/chapters/chapter-13.md) | Quantization and resource trade-offs |
