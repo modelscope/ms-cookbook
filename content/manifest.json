@@ -110,7 +110,7 @@
     },
     {
       "number": 10,
-      "title": "把模型放到云端跑，用 Notebook 试试 CPU 和 GPU",
+      "title": "试试魔搭 Notebook，把模型放到云端 GPU 上跑",
       "partIndex": 2,
       "file": "source-html/chapter-10.html",
       "status": "ready",
