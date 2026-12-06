@@ -57,14 +57,9 @@ prompt = (
 )
 
 messages = [
-    {
-        "role": "system",
-        "content": (
-            "你是一个文本情感分类专家。请将以下用户评价分类为【正面】、【负面】或【中性】。"
-            "仅输出这三个词之一，不要包含任何解释、标点或额外文字。"
-        ),
-    },
-    {"role": "user", "content": prompt},
+    {"role": "system", "content": """你是一个文本情感分类专家。请将以下用户评价分类为正面、负面或中性。
+    仅输出这三个词之一，不要包含任何解释、标点或额外字符。"""},
+    {"role": "user", "content": prompt}
 ]
 text = tokenizer.apply_chat_template(
     messages,
