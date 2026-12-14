@@ -391,6 +391,26 @@ mcp_config = {
 
 ![正文配图](<../../assets/manuscript-20260914/c25-6f1b45f76f4910.webp>)
 
+远程 MCP Server 也可以由第三方直接提供，不必先在魔搭托管。例如 [Floo](<https://getfloo.com/docs/guides/mcp>) 通过 MCP 提供构建和运行生产 Web 应用的能力，包括托管、Postgres、身份认证、定时任务和文件存储。其远程端点为 `https://api.getfloo.com/mcp`，使用 Streamable HTTP 传输，支持 OAuth，也支持使用 Floo API 密钥进行 Bearer 认证。按照与 `fetch` 示例相同的 `mcpServers` 结构，配置如下：
+
+```python
+import os
+
+floo_mcp_config = {
+    "mcpServers": {
+        "floo": {
+            "type": "streamable_http",
+            "url": "https://api.getfloo.com/mcp",
+            "headers": {
+                "Authorization": f"Bearer {os.environ['FLOO_KEY']}",
+            },
+        }
+    }
+}
+```
+
+与 `fetch` 示例相比，区别在于远程服务要求身份认证，因此配置中增加了 `headers`。密钥应从环境变量 `FLOO_KEY` 读取，不要把真实密钥写死在代码或提交到仓库；支持 OAuth 的客户端也可以改走 OAuth 登录，不必配置 Bearer 密钥。由于这类工具可以创建和部署真实应用，接入后应先按下一节的顺序用 `list_tools()` 检查工具列表，只向模型暴露当前任务需要的工具，再让模型自主调用。完整说明见 [Floo MCP 文档](<https://getfloo.com/docs/guides/mcp>)。
+
 <a id="c32-s16"></a>
 
 ## <strong>调用 MCP 工具</strong>
