@@ -4,9 +4,8 @@
   const el = (tag, text, cls) => { const n=document.createElement(tag); if(text)n.textContent=text; if(cls)n.className=cls; return n; };
   let session={user:null,csrf:'',loginEnabled:false}, chapter='', blocks=[], items=[], next=null, generation=0, anchor=null, busy=false;
   const account=el('div',null,'reading-account');
-  // The Gallery embeds this reader from its own preview origin.
   const galleryPreview = window.parent !== window &&
-    document.referrer.startsWith('https://g-acdab13f-5b3a-4639-b373-d52de66243c7.ms.show/');
+    new URLSearchParams(location.search).get('view') === 'gallery';
   $('#headerAccountArea').append(account);
   const panel=el('section',null,'chapter-discussion'); panel.id='chapterDiscussion'; panel.setAttribute('aria-label','本章笔记与留言');
   $('.chapter-pager').after(panel);
